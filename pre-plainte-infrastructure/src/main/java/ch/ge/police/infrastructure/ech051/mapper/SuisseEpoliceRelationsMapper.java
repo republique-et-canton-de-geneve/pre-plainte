@@ -1,6 +1,7 @@
 package ch.ge.police.infrastructure.ech051.mapper;
 
 import ch.ge.police.core.domain.model.event.IncidentBase;
+import ch.ge.police.core.domain.model.event.vol.Vol;
 import ch.ge.police.core.domain.model.event.cybercrime.Cybercrime;
 import ch.ge.police.core.domain.model.event.cybercrime.common.AchatNonRecu;
 import ch.ge.police.core.domain.model.event.cybercrime.common.MoyenPaiement;
@@ -83,10 +84,11 @@ public class SuisseEpoliceRelationsMapper {
       return relationsBuilder.build();
     }
 
+    RipolReference vehicleRole = resolveVehicleRole(incident);
     switch (declarationType) {
-      case TIERS -> buildTiersRelations(persons, eventRef, businessCaseRef, objects, vehicles, relationsBuilder);
-      case ENTREPRISE -> buildEntrepriseRelations(persons, eventRef, businessCaseRef, objects, vehicles, relationsBuilder);
-      default -> buildIndividualRelations(persons, eventRef, businessCaseRef, objects, vehicles, relationsBuilder);
+      case TIERS -> buildTiersRelations(persons, eventRef, businessCaseRef, objects, vehicles, vehicleRole, relationsBuilder);
+      case ENTREPRISE -> buildEntrepriseRelations(persons, eventRef, businessCaseRef, objects, vehicles, vehicleRole, relationsBuilder);
+      default -> buildIndividualRelations(persons, eventRef, businessCaseRef, objects, vehicles, vehicleRole, relationsBuilder);
     }
 
     buildEventBusinessCaseLink(eventRef, businessCaseRef, relationsBuilder);
@@ -397,6 +399,7 @@ public class SuisseEpoliceRelationsMapper {
    */
   private void buildIndividualRelations(List<Person> persons, String eventRef, String businessCaseRef,
                                         List<ObjectItem> objects, List<VehicleItem> vehicles,
+                                        RipolReference vehicleRole,
                                         Relations.RelationsBuilder builder) {
     String victimRef = findPersonRefByKey(persons, Ech051Constants.PERSON_KEY_TIERS);
     if (victimRef == null) {
@@ -412,13 +415,13 @@ public class SuisseEpoliceRelationsMapper {
       buildInvolvedPartyRepresentative(declarantRef, eventRef, businessCaseRef, builder);
       buildInvolvedPartyInformant(informantRef, eventRef, businessCaseRef, builder);
       buildObjectRelationsEntreprise(objects, eventRef, declarantRef, builder);
-      buildVehicleRelationsEntreprise(vehicles, eventRef, victimRef, builder);
+      buildVehicleRelationsEntreprise(vehicles, eventRef, victimRef, vehicleRole, builder);
       return;
     }
 
     buildInvolvedPartyVictim(victimRef, eventRef, businessCaseRef, builder);
     buildObjectRelationsIndividual(objects, eventRef, victimRef, builder);
-    buildVehicleRelationsIndividual(vehicles, eventRef, victimRef, builder);
+    buildVehicleRelationsIndividual(vehicles, eventRef, victimRef, vehicleRole, builder);
   }
 
   /**
@@ -426,6 +429,7 @@ public class SuisseEpoliceRelationsMapper {
    */
   private void buildTiersRelations(List<Person> persons, String eventRef, String businessCaseRef,
                                    List<ObjectItem> objects, List<VehicleItem> vehicles,
+                                   RipolReference vehicleRole,
                                    Relations.RelationsBuilder builder) {
     String tiersRef = !persons.isEmpty() ? persons.get(0).getKey() : null;
     String declarantRef = persons.size() > 1 ? persons.get(1).getKey() : null;
@@ -437,7 +441,7 @@ public class SuisseEpoliceRelationsMapper {
     buildInvolvedPartyVictim(tiersRef, eventRef, businessCaseRef, builder);
     buildInvolvedPartyRepresentative(declarantRef, eventRef, businessCaseRef, builder);
     buildObjectRelationsTiers(objects, eventRef, tiersRef, declarantRef, insurerRef, builder);
-    buildVehicleRelationsTiers(vehicles, eventRef, tiersRef, declarantRef, insurerRef, builder);
+    buildVehicleRelationsTiers(vehicles, eventRef, tiersRef, declarantRef, insurerRef, vehicleRole, builder);
   }
 
   /**
@@ -452,6 +456,7 @@ public class SuisseEpoliceRelationsMapper {
    */
   private void buildEntrepriseRelations(List<Person> persons, String eventRef, String businessCaseRef,
                                         List<ObjectItem> objects, List<VehicleItem> vehicles,
+                                        RipolReference vehicleRole,
                                         Relations.RelationsBuilder builder) {
     String organisationRef = findPersonRefByKey(persons, Ech051Constants.PERSON_KEY_ORGANISATION);
     if (organisationRef == null && !persons.isEmpty()) {
@@ -465,7 +470,7 @@ public class SuisseEpoliceRelationsMapper {
     buildEntrepriseRepresentativeRelations(persons, eventRef, businessCaseRef, builder);
     buildInvolvedPartyVictim(organisationRef, eventRef, businessCaseRef, builder);
     buildObjectRelationsEntreprise(objects, eventRef, declarantRef, builder);
-    buildVehicleRelationsEntreprise(vehicles, eventRef, organisationRef, builder);
+    buildVehicleRelationsEntreprise(vehicles, eventRef, organisationRef, vehicleRole, builder);
   }
 
   private void buildEntrepriseRepresentativeRelations(
@@ -583,10 +588,10 @@ public class SuisseEpoliceRelationsMapper {
    * Construit les relations véhicules pour une déclaration entreprise.
    */
   private void buildVehicleRelationsEntreprise(List<VehicleItem> vehicles, String eventRef,
-                                               String organisationRef,
+                                               String organisationRef, RipolReference vehicleRole,
                                                Relations.RelationsBuilder builder) {
     for (VehicleItem vehicle : vehicles) {
-      buildEventVehicleLink(vehicle, eventRef, builder);
+      buildEventVehicleLink(vehicle, eventRef, vehicleRole, builder);
 
       if (organisationRef != null) {
         builder.vehiclePersonLink(buildVehicleVictimLink(
@@ -792,9 +797,10 @@ public class SuisseEpoliceRelationsMapper {
    * Construit les relations véhicules pour une déclaration individuelle.
    */
   private void buildVehicleRelationsIndividual(List<VehicleItem> vehicles, String eventRef, String victimRef,
+                                               RipolReference vehicleRole,
                                                Relations.RelationsBuilder builder) {
     for (VehicleItem vehicle : vehicles) {
-      buildEventVehicleLink(vehicle, eventRef, builder);
+      buildEventVehicleLink(vehicle, eventRef, vehicleRole, builder);
 
       if (victimRef != null) {
         builder.vehiclePersonLink(buildVehicleVictimLink(
@@ -811,9 +817,10 @@ public class SuisseEpoliceRelationsMapper {
    */
   private void buildVehicleRelationsTiers(List<VehicleItem> vehicles, String eventRef,
                                           String tiersRef, String declarantRef, String insurerRef,
+                                          RipolReference vehicleRole,
                                           Relations.RelationsBuilder builder) {
     for (VehicleItem vehicle : vehicles) {
-      buildEventVehicleLink(vehicle, eventRef, builder);
+      buildEventVehicleLink(vehicle, eventRef, vehicleRole, builder);
 
       if (tiersRef != null) {
         builder.vehiclePersonLink(
@@ -884,20 +891,36 @@ public class SuisseEpoliceRelationsMapper {
   }
 
   /**
+   * Véhicule ou plaque volés : rôle recherché.
+   * Dommage, ou vol dans ou sur le véhicule : rôle relatif à la victime.
+   */
+  private RipolReference resolveVehicleRole(IncidentBase incident) {
+    if (incident instanceof Vol vol && !Boolean.TRUE.equals(vol.getVolDansVehicule())) {
+      return RipolReferenceBuilder.of(
+          Ech051Constants.VEHICLE_ROLE_SEARCHED_CODE,
+          Ech051Constants.VEHICLE_ROLE_SEARCHED_LABEL,
+          Ech051Constants.VEHICLE_ROLE_SOURCE_TABLE
+      );
+    }
+    return RipolReferenceBuilder.of(
+        Ech051Constants.VEHICLE_ROLE_VICTIM_CODE,
+        Ech051Constants.VEHICLE_ROLE_VICTIM_LABEL,
+        Ech051Constants.VEHICLE_ROLE_SOURCE_TABLE
+    );
+  }
+
+  /**
    * Construit le lien eventVehicleLink.
    */
-  private void buildEventVehicleLink(VehicleItem vehicle, String eventRef, Relations.RelationsBuilder builder) {
+  private void buildEventVehicleLink(VehicleItem vehicle, String eventRef, RipolReference vehicleRole,
+                                     Relations.RelationsBuilder builder) {
     if (eventRef == null) {
       return;
     }
     builder.eventVehicleLink(
         EventVehicleLink.builder()
             .eventRef(eventRef)
-            .vehicleRole(RipolReferenceBuilder.of(
-                Ech051Constants.VEHICLE_ROLE_SEARCHED_CODE,
-                Ech051Constants.VEHICLE_ROLE_SEARCHED_LABEL,
-                Ech051Constants.VEHICLE_ROLE_SOURCE_TABLE
-            ))
+            .vehicleRole(vehicleRole)
             .vehicleRef(vehicle.getKey())
             .build()
     );

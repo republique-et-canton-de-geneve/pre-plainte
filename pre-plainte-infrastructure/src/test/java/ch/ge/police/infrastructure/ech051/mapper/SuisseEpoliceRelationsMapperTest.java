@@ -1,6 +1,9 @@
 package ch.ge.police.infrastructure.ech051.mapper;
 
+import ch.ge.police.core.domain.model.event.IncidentBase;
 import ch.ge.police.core.domain.model.event.cybercrime.Cybercrime;
+import ch.ge.police.core.domain.model.event.dommagematerial.DommageMateriel;
+import ch.ge.police.core.domain.model.event.vol.Vol;
 import ch.ge.police.core.domain.model.event.cybercrime.common.AchatNonRecu;
 import ch.ge.police.core.domain.model.event.cybercrime.common.FausseAnnonce;
 import ch.ge.police.core.domain.model.event.cybercrime.common.MoyenPaiement;
@@ -16,6 +19,7 @@ import ch.ge.police.infrastructure.ech051.dto.Ech0051DocumentPayload.ObjectItem;
 import ch.ge.police.infrastructure.ech051.dto.Ech0051DocumentPayload.Person;
 import ch.ge.police.infrastructure.ech051.dto.Ech0051DocumentPayload.PersonType;
 import ch.ge.police.infrastructure.ech051.dto.Ech0051DocumentPayload.Relations;
+import ch.ge.police.infrastructure.ech051.dto.Ech0051DocumentPayload.RipolReference;
 import ch.ge.police.infrastructure.ech051.dto.Ech0051DocumentPayload.VehicleItem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -564,6 +568,50 @@ class SuisseEpoliceRelationsMapperTest {
 
   private static ObjectItem object(String key) {
     return ObjectItem.builder().key(key).build();
+  }
+
+  @Test
+  void shouldQualifyStolenVehicleAsSearched() {
+    Vol vol = new Vol();
+    vol.setVolDansVehicule(false);
+
+    RipolReference role = vehicleRole(vol);
+
+    assertEquals(Ech051Constants.VEHICLE_ROLE_SEARCHED_CODE, role.getCode());
+    assertEquals(Ech051Constants.VEHICLE_ROLE_SEARCHED_LABEL, role.getLabel());
+    assertEquals(Ech051Constants.VEHICLE_ROLE_SOURCE_TABLE, role.getSourceTable());
+  }
+
+  @Test
+  void shouldQualifyTheftInsideVehicleAsRelatedToVictim() {
+    Vol vol = new Vol();
+    vol.setVolDansVehicule(true);
+
+    RipolReference role = vehicleRole(vol);
+
+    assertEquals(Ech051Constants.VEHICLE_ROLE_VICTIM_CODE, role.getCode());
+    assertEquals(Ech051Constants.VEHICLE_ROLE_VICTIM_LABEL, role.getLabel());
+  }
+
+  @Test
+  void shouldQualifyDamagedVehicleAsRelatedToVictim() {
+    RipolReference role = vehicleRole(new DommageMateriel());
+
+    assertEquals(Ech051Constants.VEHICLE_ROLE_VICTIM_CODE, role.getCode());
+    assertEquals(Ech051Constants.VEHICLE_ROLE_VICTIM_LABEL, role.getLabel());
+  }
+
+  private RipolReference vehicleRole(IncidentBase incident) {
+    Relations result = mapper.buildRelations(
+        List.of(person("P1")),
+        List.of(event("E1")),
+        List.of(),
+        List.of(vehicle("V1")),
+        businessCase("B1"),
+        DeclarationType.INDIVIDUAL,
+        incident
+    );
+    return result.getEventVehicleLinks().getFirst().getVehicleRole();
   }
 
   private static VehicleItem vehicle(String key) {

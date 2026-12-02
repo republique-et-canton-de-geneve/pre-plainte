@@ -35,7 +35,8 @@ public class SuisseEpolicePersonMapper {
    * Construit la liste complète des personnes selon le type de déclaration.
    *
    * MOI_MEME sans véhicule : 1 personne (lésé key=4, identity=3)
-   * MOI_MEME avec véhicule (réf. Suisse ePolice) : lésé key=4, représentant key=6, informant key=8, assurance key=3
+   * MOI_MEME avec véhicule : le même lésé key=4, plus l'assurance key=3.
+   *   Ne pas recopier le lésé en représentant ni en informant : myABI affiche alors un doublon sans rôle.
    * TIERS sans véhicule : lésé key=4, représentant key=7, assurance key=2
    * TIERS avec véhicule : lésé key=5, représentant key=8, assurance key=3
    * ENTREPRISE : organisation key=4, déclarant key=6, informant key=8, assurance key=3
@@ -60,38 +61,20 @@ public class SuisseEpolicePersonMapper {
 
   /**
    * Construit les personnes pour une déclaration individuelle (MOI_MEME).
-   * Sans véhicule : lésé naturel key=4.
-   * Avec véhicule : même schéma que Suisse ePolice (lésé 4, représentant 6, informant 8, assurance 3).
+   * Le déclarant est le lésé : une seule personne physique, avec ou sans véhicule.
+   * Avec véhicule, l'assurance est ajoutée pour le lien véhicule.
    */
   private void buildIndividualPerson(InformationsPersonnelles infos, List<Person> persons, boolean hasVehicles,
                                      String insurerName) {
-    if (hasVehicles) {
-      persons.add(buildNaturalPerson(
-          Ech051Constants.PERSON_KEY_TIERS,
-          Ech051Constants.IDENTITY_KEY_TIERS,
-          infos,
-          null
-      ));
-      persons.add(buildNaturalPerson(
-          Ech051Constants.PERSON_KEY_DECLARANT_ENTREPRISE,
-          Ech051Constants.IDENTITY_KEY_DECLARANT_ENTREPRISE,
-          infos,
-          null
-      ));
-      persons.add(buildSimplifiedInformant(
-          Ech051Constants.PERSON_KEY_INFORMANT,
-          Ech051Constants.IDENTITY_KEY_INFORMANT,
-          infos
-      ));
-      persons.add(buildInsurancePerson(Ech051Constants.INSURER_KEY_VEHICLE, insurerName));
-      return;
-    }
     persons.add(buildNaturalPerson(
         Ech051Constants.PERSON_KEY_TIERS,
         Ech051Constants.IDENTITY_KEY_TIERS,
         infos,
         null
     ));
+    if (hasVehicles) {
+      persons.add(buildInsurancePerson(Ech051Constants.INSURER_KEY_VEHICLE, insurerName));
+    }
   }
 
   /**

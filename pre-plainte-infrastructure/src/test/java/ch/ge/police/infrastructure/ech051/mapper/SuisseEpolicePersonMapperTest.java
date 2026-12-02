@@ -61,32 +61,25 @@ class SuisseEpolicePersonMapperTest {
   }
 
   @Test
-  void shouldBuildIndividualPersonsWithVehicleUsingPhysicalPersonKeys() {
+  void shouldBuildIndividualPersonWithVehicleWithoutDuplicatingTheVictim() {
     InformationsPersonnelles infos = mockInformationsPersonnelles();
     when(infos.hasOrganisation()).thenReturn(false);
     when(infos.hasTiers()).thenReturn(false);
 
     List<Person> result = mapper.buildPersons(infos, true, "Axa");
 
-    assertEquals(4, result.size());
+    assertEquals(2, result.size());
 
     Person victim = result.get(0);
-    Person representative = result.get(1);
-    Person informant = result.get(2);
-    Person insurance = result.get(3);
+    Person insurance = result.get(1);
 
     assertEquals(Ech051Constants.PERSON_KEY_TIERS, victim.getKey());
     assertEquals(Ech051Constants.IDENTITY_KEY_TIERS, victim.getNaturalIdentity().getKey());
     assertEquals("marie@test.ch", victim.getCommunication().getEmail());
-
-    assertEquals(Ech051Constants.PERSON_KEY_DECLARANT_ENTREPRISE, representative.getKey());
-    assertEquals(Ech051Constants.IDENTITY_KEY_DECLARANT_ENTREPRISE, representative.getNaturalIdentity().getKey());
-
-    assertEquals(Ech051Constants.PERSON_KEY_INFORMANT, informant.getKey());
-    assertEquals(Ech051Constants.IDENTITY_KEY_INFORMANT, informant.getNaturalIdentity().getKey());
-    assertEquals("Durand", informant.getNaturalIdentity().getOfficialName());
+    assertEquals(1, result.stream().filter(person -> person.getType() == PersonType.NATURAL).count());
 
     assertEquals(Ech051Constants.INSURER_KEY_VEHICLE, insurance.getKey());
+    assertEquals(PersonType.LEGAL, insurance.getType());
     assertEquals("Axa", insurance.getLegalIdentity().getCurrentName());
   }
 
