@@ -27,7 +27,7 @@
   <properties>
     <java.version>21</java.version>
     <tomcat.version>11.0.29</tomcat.version>
-    <netty.version>4.2.18.Final</netty.version>
+    <netty.version>4.2.21.Final</netty.version>
     <jackson-bom.version>3.1.8</jackson-bom.version>
     <httpclient5.version>5.6.4</httpclient5.version>
     <httpcore5.version>5.4.4</httpcore5.version>
