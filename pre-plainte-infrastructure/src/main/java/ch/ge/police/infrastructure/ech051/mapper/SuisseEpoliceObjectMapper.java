@@ -35,8 +35,6 @@ import static ch.ge.police.infrastructure.ech051.Ech051Constants.RipolSourceTabl
 @Component
 public class SuisseEpoliceObjectMapper {
 
-  private static final String CATEGORIE_DOCUMENTS = "documents";
-  private static final String CATEGORIE_PLAQUE = "plaque";
   private static final int OBJECT_KEY_INDEX_OFFSET = 50;
   private static final int VEHICLE_KEY_INDEX_OFFSET = 60;
 
@@ -520,17 +518,10 @@ public class SuisseEpoliceObjectMapper {
   }
 
   private boolean isObjectEligibleForMyAbi(ObjetIncident objet) {
-    String categorie = objet.getCategorieObjet();
-    if (CATEGORIE_DOCUMENTS.equals(categorie)) {
-      return objet.isIdentifiableDocument();
-    }
-    if (CATEGORIE_PLAQUE.equals(categorie)) {
-      return true;
-    }
     if (objet.isVehicleType()) {
       return false;
     }
-    return hasIdentificationForMyAbi(objet);
+    return objet.isIdentifiedObject();
   }
 
   private boolean hasIdentificationForMyAbi(ObjetIncident objet) {

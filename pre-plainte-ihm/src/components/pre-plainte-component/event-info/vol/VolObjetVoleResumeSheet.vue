@@ -100,7 +100,7 @@
             <div class="text-body-2">{{ obj.plaqueNumero || libelleResumeChampAbsent }}</div>
           </v-col>
         </template>
-        <v-col v-else cols="6">
+        <v-col v-else-if="afficheChampNumeroSerie(obj.categorieObjet, obj.typeObjet)" cols="6">
           <div class="text-caption text-medium-emphasis">{{ t("incidentTypes.numeroSerie") }}</div>
           <div class="text-body-2">
             {{
@@ -149,6 +149,7 @@ import type { VolObjetFormSnapshot } from "@/types/pre-plainte.interface";
 import { publicVehicleTypeLabel } from "@/utils/helpers/vehicleTypeDisplay";
 import { RIPOL, VOL_OBJET_CATEGORIE, VEHICULE_CATEGORIES_AVEC_PLAQUE, VEHICULE_CATEGORIES_AVEC_VIN } from "@/constants/constant";
 import {
+  afficheChampNumeroSerie,
   hasImeiPourSnapshotVol,
   libelleCategorieVolObjet,
   libelleFabricantResumeVolObjet,

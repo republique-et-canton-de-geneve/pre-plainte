@@ -13,6 +13,7 @@ import { FichierMapper } from "@/utils/mappers/fichier.mapper.ts";
 import { toRaw } from "vue";
 import type { RipolSelection } from "@/types/ripol.interface.ts";
 import { RIPOL, VEHICULE_CATEGORIES_AVEC_PLAQUE, VEHICULE_CATEGORIES_AVEC_VIN } from "@/constants/constant.ts";
+import { afficheChampNumeroSerie, typeObjetAUnImei } from "@/utils/helpers/volObjetVolHelpers";
 import { buildIsoDateTime, toIsoDate } from "@/utils/helpers/dateHelpers.ts";
 
 type IncidentKind = "vol" | "degat-delit" | "cybercrime";
@@ -29,11 +30,7 @@ export class IncidentMapper {
   }
 
   static hasImei(typeObjet: RipolSelection | null): boolean {
-    const code = typeObjet?.code;
-    if (!code) {
-      return false;
-    }
-    return code.startsWith(RIPOL.PREFIX_TELEPHONE_MOBILE) || code.startsWith(RIPOL.PREFIX_TABLETTE);
+    return typeObjetAUnImei(typeObjet);
   }
 
   static isVehiculeAvecVin(sousCategorie: string): boolean {
@@ -178,14 +175,14 @@ export class IncidentMapper {
   }
 
   private static resolveNumeroSerie(form: PrePlainteFormFields, isVehicle: boolean) {
-    if (isVehicle || form.numeroSerieInconnu) {
+    if (isVehicle || !afficheChampNumeroSerie(form.categorieObjet, form.typeObjet) || form.numeroSerieInconnu) {
       return undefined;
     }
     return this.toOptionalString(form.numeroSerie);
   }
 
   private static resolveNumeroSerieInconnu(form: PrePlainteFormFields, isVehicle: boolean) {
-    if (isVehicle) {
+    if (isVehicle || !afficheChampNumeroSerie(form.categorieObjet, form.typeObjet)) {
       return undefined;
     }
     return form.numeroSerieInconnu ?? undefined;

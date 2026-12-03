@@ -32,9 +32,15 @@ import static ch.ge.police.core.domain.util.validation.ValidationConstants.TEXT_
 public class ObjetIncident {
 
   private static final String CODE_TELEPHONE_MOBILE = "713103";
+  private static final String PREFIX_TELEPHONE_MOBILE = "7131";
+  private static final String PREFIX_TELEPHONE_FIXE = "7130";
+  private static final String PREFIX_TABLETTE = "724";
+  private static final String PREFIX_ORDINATEUR_FIXE = "721";
+  private static final String PREFIX_ORDINATEUR_PORTABLE = "722";
   private static final String CATEGORIE_VEHICULE = "vehicule";
   private static final String CATEGORIE_PLAQUE = "plaque";
   private static final String CATEGORIE_DOCUMENTS = "documents";
+  private static final String CATEGORIE_BIJOUX = "bijoux";
 
   private static final List<String> VEHICULE_CATEGORIES_AVEC_PLAQUE = List.of("motos", "voitures", "camions");
 
@@ -183,6 +189,53 @@ public class ObjetIncident {
         || typeLabel.startsWith("carte d'identite")
         || typeLabel.startsWith("passeport")
         || typeLabel.startsWith("permis de travail");
+  }
+
+  /**
+   * Objet identifié transmis à myABI et détaillé dans le PDF.
+   * Téléphone mobile ou tablette avec IMEI, ordinateur ou téléphone fixe avec numéro de série,
+   * montre ou bijou avec numéro de série, carte d'identité, passeport ou permis de travail.
+   * Un vêtement, même avec un numéro de série saisi, ne l'est pas.
+   */
+  public boolean isIdentifiedObject() {
+    if (CATEGORIE_PLAQUE.equals(categorieObjet)) {
+      return true;
+    }
+    return isIdentifiableDocument()
+        || hasImeiForElectronicDevice()
+        || hasSerialForComputerOrLandline()
+        || hasSerialForWatchOrJewelry();
+  }
+
+  private boolean hasSerialForComputerOrLandline() {
+    String code = getTypeCode();
+    if (code == null || !hasFilledSerial()) {
+      return false;
+    }
+    return code.startsWith(PREFIX_TELEPHONE_FIXE)
+        || code.startsWith(PREFIX_ORDINATEUR_FIXE)
+        || code.startsWith(PREFIX_ORDINATEUR_PORTABLE);
+  }
+
+  private boolean hasImeiForElectronicDevice() {
+    String code = getTypeCode();
+    if (code == null) {
+      return false;
+    }
+    boolean electronicDevice = code.startsWith(PREFIX_TELEPHONE_MOBILE) || code.startsWith(PREFIX_TABLETTE);
+    return electronicDevice && hasFilledImei();
+  }
+
+  private boolean hasSerialForWatchOrJewelry() {
+    return CATEGORIE_BIJOUX.equals(categorieObjet) && hasFilledSerial();
+  }
+
+  private boolean hasFilledImei() {
+    return !numeroIMEIInconnu && numeroIMEI != null && !numeroIMEI.isBlank();
+  }
+
+  private boolean hasFilledSerial() {
+    return !numeroSerieInconnu && numeroSerie != null && !numeroSerie.isBlank();
   }
 
   public void champsObligatoire() {

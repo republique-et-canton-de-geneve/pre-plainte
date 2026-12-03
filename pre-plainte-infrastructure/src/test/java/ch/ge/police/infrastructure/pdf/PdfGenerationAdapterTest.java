@@ -742,6 +742,7 @@ class PdfGenerationAdapterTest {
         .fabricant(new RipolCode("4865", "Apple"))
         .modele(new RipolCode("224124", "iPhone 14"))
         .couleur(new RipolCode("1300", "Noir"))
+        .numeroIMEI("356938035643809")
         .numeroSerie("SER123")
         .build();
     ObjetIncident laptop = ObjetIncident.builder()
@@ -762,9 +763,15 @@ class PdfGenerationAdapterTest {
         .numeroSerieInconnu(true)
         .numeroIMEIInconnu(true)
         .build();
+    ObjetIncident veste = ObjetIncident.builder()
+        .categorieObjet("vetements")
+        .type(new RipolCode("030100", "Veste"))
+        .couleur(new RipolCode("1300", "Noir"))
+        .numeroSerie("SER-VESTE")
+        .build();
 
     Vol vol = new Vol();
-    vol.setObjetsVoles(List.of(structured, laptop, bag));
+    vol.setObjetsVoles(List.of(structured, laptop, bag, veste));
 
     List<String[]> rows = new ArrayList<>();
     var handleVol = PdfGenerationAdapter.class.getDeclaredMethod("handleVol", List.class, Vol.class);
@@ -777,7 +784,7 @@ class PdfGenerationAdapterTest {
         "Numéro de série".equals(row[0]) && "SER123".equals(row[1])));
     assertTrue(rows.stream().anyMatch(row ->
         "Types d'objets (non identifiés)".equals(row[0])
-            && "- Ordinateur portable Apple MacBook Pro Noir\n- Sac à main Louis Vuitton Neverfull Marron".equals(row[1])));
+            && "- Ordinateur portable Apple MacBook Pro Noir\n- Sac à main Louis Vuitton Neverfull Marron\n- Veste Noir".equals(row[1])));
     assertFalse(rows.stream().anyMatch(row ->
         row[0] != null && row[0].startsWith("Objet volé (2)")));
   }

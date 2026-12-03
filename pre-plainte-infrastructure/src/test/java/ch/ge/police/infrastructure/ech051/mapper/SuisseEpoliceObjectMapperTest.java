@@ -84,6 +84,7 @@ class SuisseEpoliceObjectMapperTest {
     ObjetIncident o1 = mockObjet(false);
     ObjetIncident o2 = mock(ObjetIncident.class);
     when(o2.isVehicleType()).thenReturn(false);
+    when(o2.isIdentifiedObject()).thenReturn(true);
     when(o2.getTypeCode()).thenReturn("TYPE2");
     when(o2.getTypeLabel()).thenReturn("Type 2");
     when(o2.isNumeroSerieInconnu()).thenReturn(false);
@@ -240,6 +241,37 @@ class SuisseEpoliceObjectMapperTest {
 
     assertEquals(List.of("200100", "200300", "200501"),
         objects.stream().map(item -> item.getTypeOfObject().getCode()).toList());
+  }
+
+  @Test
+  void shouldOnlyMapElectronicDevicesWithImeiAndJewelryWithSerial() {
+    ObjetIncident telephone = identified("telephone", "713103", "Téléphone mobile", "356938035643809", null);
+    ObjetIncident telephoneSansImei = identified("telephone", "713103", "Téléphone mobile", null, "SER-TEL");
+    ObjetIncident tablette = identified("informatique", "724100", "Tablette", "490154203237518", null);
+    ObjetIncident montre = identified("bijoux", "320100", "Montre", null, "SER-MONTRE");
+    ObjetIncident bagueSansSerie = identified("bijoux", "350100", "Bague", null, null);
+    bagueSansSerie.setGravure("initiales");
+    ObjetIncident ordinateur = identified("informatique", "722100", "Ordinateur portable", null, "SER-PC");
+    ObjetIncident ordinateurSansSerie = identified("informatique", "722100", "Ordinateur portable", null, null);
+    ObjetIncident telephoneFixe = identified("telephone", "713001", "Téléphone fixe", null, "SER-FIXE");
+    ObjetIncident veste = identified("vetements", "030100", "Veste", null, "SER-VESTE");
+    Vol vol = mock(Vol.class);
+    when(vol.getObjetsVoles()).thenReturn(List.of(
+        telephone, telephoneSansImei, tablette, montre, bagueSansSerie, ordinateur, ordinateurSansSerie, telephoneFixe, veste));
+
+    List<ObjectItem> objects = mapper.buildObjectsFromIncident(vol);
+
+    assertEquals(List.of("713103", "724100", "320100", "722100", "713001"),
+        objects.stream().map(item -> item.getTypeOfObject().getCode()).toList());
+  }
+
+  private static ObjetIncident identified(String categorie, String code, String label, String imei, String serial) {
+    return ObjetIncident.builder()
+        .categorieObjet(categorie)
+        .type(new RipolCode(code, label))
+        .numeroIMEI(imei)
+        .numeroSerie(serial)
+        .build();
   }
 
   private static ObjetIncident document(String code, String label) {
@@ -613,6 +645,7 @@ class SuisseEpoliceObjectMapperTest {
   private static ObjetIncident mockObjet(boolean vehicleType) {
     ObjetIncident objet = mock(ObjetIncident.class);
     when(objet.isVehicleType()).thenReturn(vehicleType);
+    when(objet.isIdentifiedObject()).thenReturn(!vehicleType);
     when(objet.getTypeCode()).thenReturn("TYPE1");
     when(objet.getTypeLabel()).thenReturn("Type label");
     when(objet.getFabricantCode()).thenReturn("FAB1");
