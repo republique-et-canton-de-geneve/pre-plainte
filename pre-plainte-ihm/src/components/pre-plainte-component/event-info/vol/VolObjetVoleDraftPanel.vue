@@ -200,18 +200,12 @@
         @update:model-value="onValeurReelleInput"
       />
 
-      <template
-        v-if="
-          brouillon.categorieObjet &&
-          brouillon.categorieObjet !== VOL_OBJET_CATEGORIE.VEHICULE &&
-          brouillon.categorieObjet !== VOL_OBJET_CATEGORIE.PLAQUE
-        "
-      >
+      <template v-if="afficheChampNumeroSerie(brouillon.categorieObjet, brouillon.typeObjet)">
         <v-text-field
           :key="`numero-serie-${brouillon.numeroSerieInconnu ? 'inconnu' : 'connu'}`"
           :label="(!brouillon.numeroSerieRequis || brouillon.numeroSerieInconnu) ? t('incidentTypes.numeroSerie') : requiredLabel(t('incidentTypes.numeroSerie'))"
           :model-value="brouillon.numeroSerie"
-          :disabled="brouillon.numeroSerieRequis && brouillon.numeroSerieInconnu"
+          :disabled="brouillon.numeroSerieInconnu"
           class="my-4"
           :error-messages="brouillon.numeroSerieError"
           variant="outlined"
@@ -223,7 +217,6 @@
           {{ t("incidentTypes.objetIdentifieInfo") }}
         </v-alert>
         <v-checkbox
-          v-if="brouillon.numeroSerieRequis"
           :model-value="brouillon.numeroSerieInconnu"
           :label="t('incidentTypes.numeroSerieInconnu')"
           class="my-4"
@@ -301,6 +294,7 @@ import RipolAutocomplete from "@/components/ripol/RipolAutocomplete.vue";
 import VehiculeDetailsField from "@/components/pre-plainte-component/event-info/VehiculeDetailsField.vue";
 import type { VolObjetVoleDraftBrouillon } from "@/types/volObjetVoleBrouillon.types";
 import { requiredLabel } from "@/utils/helpers/labelHelpers";
+import { afficheChampNumeroSerie } from "@/utils/helpers/volObjetVolHelpers";
 import { formatLicensePlate } from "@/composables/useLicencePlate.ts";
 
 const props = defineProps<{

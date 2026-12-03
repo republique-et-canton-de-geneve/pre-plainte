@@ -120,8 +120,6 @@ public class PdfGenerationAdapter implements PdfGenerationUseCase {
   private static final int TIME_HOUR_MINUTE_SEPARATOR_INDEX = 2;
 
   public static final String RIPOL_AUTRE = "AUTRE";
-  private static final String CATEGORIE_DOCUMENTS = "documents";
-  private static final String CATEGORIE_PLAQUE = "plaque";
   private static final String PDF_TYPE_OBJET_IDENTIFIE_LABEL = "Type de l'objet (identifié)";
   private static final String PDF_NON_STRUCTURED_OBJECTS_LABEL = "Types d'objets (non identifiés)";
   private static final String PDF_NON_STRUCTURED_OBJECTS_BULLET_PREFIX = "- ";
@@ -469,14 +467,7 @@ public class PdfGenerationAdapter implements PdfGenerationUseCase {
   }
 
   private boolean isNonVehicleStructuredObjectForPdf(ObjetIncident objet) {
-    String categorie = objet.getCategorieObjet();
-    if (CATEGORIE_DOCUMENTS.equals(categorie)) {
-      return objet.isIdentifiableDocument();
-    }
-    if (CATEGORIE_PLAQUE.equals(categorie)) {
-      return true;
-    }
-    return hasObjectIdentificationForPdf(objet);
+    return objet.isIdentifiedObject();
   }
 
   private boolean hasObjectIdentificationForPdf(ObjetIncident objet) {

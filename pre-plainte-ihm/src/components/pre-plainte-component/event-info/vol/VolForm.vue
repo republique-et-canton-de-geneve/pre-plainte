@@ -100,6 +100,7 @@ import type { VolObjetVoleDraftBrouillon } from "@/types/volObjetVoleBrouillon.t
 import { RipolService } from "@/services/ripolService";
 import { filterNationalities, sortRipolByLabelFr } from "@/utils/helpers/ripolHelpers.ts";
 import { isUnplatedElectricVehicleType } from "@/utils/helpers/vehicleTypeDisplay";
+import { afficheChampNumeroSerie, typeObjetAUnImei } from "@/utils/helpers/volObjetVolHelpers";
 import type { RipolSelection, Ripol } from "@/types/ripol.interface";
 import type { PrePlainteFormFields, VolObjetFormSnapshot } from "@/types/pre-plainte.interface";
 import BaseRadioGroup from "@/components/radio/BaseRadioGroup.vue";
@@ -401,6 +402,7 @@ const reinitialiserDependancesChangementCategorie = (nouvelleCategorie: string) 
   couleur.value = null;
   hasBrands.value = true;
   hasModels.value = false;
+  numeroSerie.value = TEXTE_VIDE;
   numeroSerieInconnu.value = false;
   viderChampsVehiculeVol();
   if (nouvelleCategorie === VOL_OBJET_CATEGORIE.TELEPHONE) {
@@ -528,12 +530,7 @@ const appliquerCategorieEtSousDepuisCodeRipol = (code: string) => {
   }
 };
 
-const numeroSerieRequis = computed(
-  () =>
-    categorieObjet.value === VOL_OBJET_CATEGORIE.TELEPHONE ||
-    categorieObjet.value === VOL_OBJET_CATEGORIE.INFORMATIQUE ||
-    categorieObjet.value === VOL_OBJET_CATEGORIE.PHOTO_VIDEO,
-);
+const numeroSerieRequis = computed(() => typeObjetAUnImei(typeObjet.value));
 
 const numeroIMEIRequis = computed(
   () =>
@@ -935,6 +932,15 @@ watch(
     brouillon.reinitialiserDependancesChangementCategorie(value);
   },
 );
+
+watch(typeObjet, () => {
+  if (isRestoring.value || afficheChampNumeroSerie(categorieObjet.value, typeObjet.value)) {
+    return;
+  }
+  numeroSerie.value = TEXTE_VIDE;
+  numeroSerieInconnu.value = false;
+  setFieldError("numeroSerie", undefined);
+});
 
 watch(numeroSerieInconnu, checked => {
   if (brouillon.isRestoring || !checked) {

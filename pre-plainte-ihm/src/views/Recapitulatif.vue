@@ -824,7 +824,7 @@
                             </dd>
                           </v-col>
                         </template>
-                        <v-col v-else cols="12" md="6">
+                        <v-col v-else-if="afficheChampNumeroSerie(obj.categorieObjet, obj.typeObjet)" cols="12" md="6">
                           <dt :id="`lbl-vo-ser-${vIdx}`">
                             <v-label class="ge-field-label">{{ t("incidentTypes.numeroSerie") }}</v-label>
                           </dt>
@@ -1371,7 +1371,7 @@
                   </dd>
                 </v-col>
 
-                <template v-if="data.categorieObjet !== 'vehicule' && !recapObjetsIncidentMulti(data)">
+                <template v-if="afficheChampNumeroSerie(data.categorieObjet, data.typeObjet) && !recapObjetsIncidentMulti(data)">
                   <v-col
                     v-if="isFieldVisible('numeroSerie') && data.numeroSerie && !data.numeroSerieInconnu"
                     cols="12"
@@ -1639,6 +1639,7 @@ import { onMounted, type Ref } from "vue";
 import type { PrePlainteFormFields } from "@/types/pre-plainte.interface";
 import type { RipolSelection } from "@/types/ripol.interface";
 import { publicVehicleTypeLabel } from "@/utils/helpers/vehicleTypeDisplay";
+import { afficheChampNumeroSerie } from "@/utils/helpers/volObjetVolHelpers";
 import { ref, computed } from "vue";
 import RecapitulatifAchatNonRecu from "@/components/pre-plainte-component/event-info/cybercrime/RecapitulatifAchatNonRecu.vue";
 import RecapitulatifCommandeFrauduleuse from "@/components/pre-plainte-component/event-info/cybercrime/RecapitulatifCommandeFrauduleuse.vue";

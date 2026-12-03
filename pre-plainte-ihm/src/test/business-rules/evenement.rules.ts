@@ -306,7 +306,7 @@ export const reglesEvenement: BusinessRule<EvenementRuleData>[] = [
     section: "Vol",
     champDemande: "Numero de serie",
     obligatoire: "Selon le cas",
-    precision: "Obligatoire pour certains objets comme telephone, informatique ou photo/video sauf si le numero est inconnu.",
+    precision: "Obligatoire pour un telephone mobile ou une tablette, sauf si le numero est inconnu. Facultatif pour un ordinateur ou un telephone fixe. Absent pour les autres objets.",
     examples: [
       {
         label: "telephone sans numero de serie est refuse",
@@ -321,6 +321,28 @@ export const reglesEvenement: BusinessRule<EvenementRuleData>[] = [
         label: "telephone avec numero de serie est accepte",
         data: {
           objetsVolesValides: [telephoneVole()],
+        },
+        valid: true,
+      },
+      {
+        label: "ordinateur sans numero de serie est accepte",
+        data: {
+          objetsVolesValides: [{
+            categorieObjet: "informatique",
+            typeObjet: { code: "722100", label: "Ordinateur portable" },
+            couleur: noir,
+          }],
+        },
+        valid: true,
+      },
+      {
+        label: "vetement sans numero de serie est accepte",
+        data: {
+          objetsVolesValides: [{
+            categorieObjet: "vetements",
+            typeObjet: { code: "030100", label: "Veste" },
+            couleur: noir,
+          }],
         },
         valid: true,
       },

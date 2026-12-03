@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  afficheChampNumeroSerie,
   hasVehiculeVoleAvecPlaque,
   validerPlaqueVehicule,
 } from "@/utils/helpers/volObjetVolHelpers";
@@ -43,5 +44,25 @@ describe("regles metier des helpers vol et plaque", () => {
         } as any)).toBe(example.valid);
       });
     });
+  });
+});
+
+describe("champ numero de serie", () => {
+  it("s'affiche pour un telephone mobile, une tablette, un bijou et une piece d'identite", () => {
+    expect(afficheChampNumeroSerie("telephone", { code: "713103", label: "Téléphone mobile" })).toBe(true);
+    expect(afficheChampNumeroSerie("informatique", { code: "724100", label: "Tablette" })).toBe(true);
+    expect(afficheChampNumeroSerie("bijoux", { code: "320100", label: "Montre" })).toBe(true);
+    expect(afficheChampNumeroSerie("documents", { code: "200300", label: "Passeport" })).toBe(true);
+    expect(afficheChampNumeroSerie("documents", { code: "200100", label: "Carte d'identité" })).toBe(true);
+    expect(afficheChampNumeroSerie("documents", { code: "200501", label: "Permis de travail" })).toBe(true);
+    expect(afficheChampNumeroSerie("telephone", { code: "713001", label: "Téléphone fixe" })).toBe(true);
+    expect(afficheChampNumeroSerie("informatique", { code: "722100", label: "Ordinateur portable" })).toBe(true);
+    expect(afficheChampNumeroSerie("informatique", { code: "721100", label: "Ordinateur fixe" })).toBe(true);
+  });
+
+  it("reste masque pour un vetement, un permis de conduire ou un accessoire", () => {
+    expect(afficheChampNumeroSerie("vetements", { code: "030100", label: "Veste" })).toBe(false);
+    expect(afficheChampNumeroSerie("documents", { code: "200500", label: "Permis de conduire" })).toBe(false);
+    expect(afficheChampNumeroSerie("telephone", { code: "714100", label: "Accessoire" })).toBe(false);
   });
 });

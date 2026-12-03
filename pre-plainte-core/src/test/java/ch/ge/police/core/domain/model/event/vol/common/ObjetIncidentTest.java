@@ -80,6 +80,79 @@ class ObjetIncidentTest {
   }
 
   @Test
+  void shouldIdentifyPhoneAndTabletOnlyWhenImeiIsPresent() {
+    ObjetIncident telephone = ObjetIncident.builder()
+      .categorieObjet("telephone")
+      .type(new RipolCode("713103", "Téléphone mobile"))
+      .numeroIMEI("356938035643809")
+      .build();
+    ObjetIncident telephoneSansImei = ObjetIncident.builder()
+      .categorieObjet("telephone")
+      .type(new RipolCode("713103", "Téléphone mobile"))
+      .numeroSerie("SER-TEL")
+      .build();
+    ObjetIncident tablette = ObjetIncident.builder()
+      .categorieObjet("informatique")
+      .type(new RipolCode("724100", "Tablette"))
+      .numeroIMEI("490154203237518")
+      .build();
+
+    assertTrue(telephone.isIdentifiedObject());
+    assertFalse(telephoneSansImei.isIdentifiedObject());
+    assertTrue(tablette.isIdentifiedObject());
+  }
+
+  @Test
+  void shouldIdentifyWatchOrJewelryOnlyWhenSerialIsPresent() {
+    ObjetIncident montre = ObjetIncident.builder()
+      .categorieObjet("bijoux")
+      .type(new RipolCode("320100", "Montre"))
+      .numeroSerie("SER-MONTRE")
+      .build();
+    ObjetIncident bague = ObjetIncident.builder()
+      .categorieObjet("bijoux")
+      .type(new RipolCode("350100", "Bague"))
+      .gravure("initiales")
+      .build();
+
+    assertTrue(montre.isIdentifiedObject());
+    assertFalse(bague.isIdentifiedObject());
+  }
+
+  @Test
+  void shouldIdentifyComputerOrLandlineOnlyWhenSerialIsPresent() {
+    ObjetIncident ordinateur = ObjetIncident.builder()
+      .categorieObjet("informatique")
+      .type(new RipolCode("722100", "Ordinateur portable"))
+      .numeroSerie("SER-PC")
+      .build();
+    ObjetIncident ordinateurSansSerie = ObjetIncident.builder()
+      .categorieObjet("informatique")
+      .type(new RipolCode("721100", "Ordinateur fixe"))
+      .build();
+    ObjetIncident telephoneFixe = ObjetIncident.builder()
+      .categorieObjet("telephone")
+      .type(new RipolCode("713001", "Téléphone fixe"))
+      .numeroSerie("SER-FIXE")
+      .build();
+
+    assertTrue(ordinateur.isIdentifiedObject());
+    assertFalse(ordinateurSansSerie.isIdentifiedObject());
+    assertTrue(telephoneFixe.isIdentifiedObject());
+  }
+
+  @Test
+  void shouldNotIdentifyClothingEvenWhenSerialIsPresent() {
+    ObjetIncident veste = ObjetIncident.builder()
+      .categorieObjet("vetements")
+      .type(new RipolCode("030100", "Veste"))
+      .numeroSerie("SER-VESTE")
+      .build();
+
+    assertFalse(veste.isIdentifiedObject());
+  }
+
+  @Test
   void shouldNotRecognizePassportOutsideDocumentCategory() {
     ObjetIncident objet = ObjetIncident.builder()
       .categorieObjet("vehicule")
