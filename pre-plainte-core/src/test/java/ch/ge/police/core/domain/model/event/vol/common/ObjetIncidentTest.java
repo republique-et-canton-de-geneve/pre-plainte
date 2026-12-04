@@ -260,6 +260,16 @@ class ObjetIncidentTest {
   }
 
   @Test
+  void shouldAcceptDocumentWithoutColour() {
+    ObjetIncident objet = ObjetIncident.builder()
+      .categorieObjet("documents")
+      .type(new RipolCode("200300", "Passeport"))
+      .build();
+
+    assertDoesNotThrow(objet::champsObligatoire);
+  }
+
+  @Test
   void shouldRejectObjectWithoutType() {
     ObjetIncident objet = ObjetIncident.builder()
       .build();

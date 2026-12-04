@@ -39,3 +39,14 @@ Fonctionnalité: Informations sur l'événement - vol
     Etant donné que je suis sur l'étape informations sur l'événement avec une plaque volée
     Alors les champs "Pays de la plaque, Numéro de plaque" sont affichés
     Et je reste sur l'étape informations sur l'événement
+
+  Scénario: Document volé - la couleur n'est pas demandée
+    Etant donné que je suis sur l'étape informations sur l'événement avec un document volé
+    Alors les champs "Couleur, Couleur secondaire (facultatif)" sont masqués
+    Et les champs "Type de l'objet" sont affichés
+    Et je reste sur l'étape informations sur l'événement
+
+  Scénario: Le cyclomoteur léger est proposé comme vélo électrique léger
+    Etant donné que je suis sur l'étape informations sur l'événement avec un cyclomoteur léger
+    Quand je renseigne le type de véhicule "Vélo électrique léger"
+    Alors je reste sur l'étape informations sur l'événement

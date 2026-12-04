@@ -276,6 +276,10 @@ public class ObjetIncident {
       throw new ValidationMetierException("Le type d'objet volé est obligatoire.");
     }
 
+    if (CATEGORIE_DOCUMENTS.equals(categorieObjet)) {
+      return;
+    }
+
     if (couleur == null || !couleur.hasCode()) {
       throw new ValidationMetierException("La couleur de l'objet est obligatoire.");
     }

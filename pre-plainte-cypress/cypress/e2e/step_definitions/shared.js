@@ -306,6 +306,35 @@ Given("je suis sur l'étape rendez-vous avec un vol simple valide", () => {
   );
 });
 
+Given("je suis sur l'étape informations sur l'événement avec un document volé", () => {
+  stubRipol({
+    objectTypes: [ripol("200300", "Passeport")],
+  });
+  cy.demarrerPrePlainteAEtape(
+    STEP_EVENEMENT,
+    {
+      ...evenementVolSimpleValide,
+      categorieObjet: "documents",
+      objetsVolesValides: [],
+      typeObjet: null,
+      couleur: null,
+    },
+    { emailChallengeKey: EMAIL_CHALLENGE_KEY_CYPRESS },
+  );
+});
+
+Given("je suis sur l'étape informations sur l'événement avec un cyclomoteur léger", () => {
+  stubRipol({
+    vehicleTypes: [ripol("065", "Cyclomoteur léger"), ripol("010", "Voiture")],
+    vehicleColours: [RIPOL_COULEUR_NOIR],
+  });
+  cy.demarrerPrePlainteAEtape(
+    STEP_EVENEMENT,
+    donneesEvenementVolVehicule,
+    { emailChallengeKey: EMAIL_CHALLENGE_KEY_CYPRESS },
+  );
+});
+
 Given("je suis sur l'étape informations sur l'événement avec une plaque volée", () => {
   stubRipol({
     cantons: [ripol("GE", "Geneve")],

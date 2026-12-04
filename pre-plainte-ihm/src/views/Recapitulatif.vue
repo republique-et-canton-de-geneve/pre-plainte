@@ -667,7 +667,7 @@
                             <v-label class="ge-field-label">{{ t("incidentTypes.typeObjet") }}</v-label>
                           </dt>
                           <dd class="ge-field-value text-body-1" :aria-labelledby="`lbl-vo-type-${vIdx}`">
-                            {{ obj.categorieObjet === 'vehicule' ? publicVehicleTypeLabel(obj.typeObjet, t) : formatRipol(obj.typeObjet) }}
+                            {{ publicVehicleTypeLabel(obj.typeObjet, t) }}
                           </dd>
                         </v-col>
                         <v-col v-if="obj.fabricant && obj.fabricant.code !== 'AUTRE'" cols="12" md="6">
@@ -704,7 +704,7 @@
                             </dd>
                           </v-col>
                         </template>
-                        <v-col v-if="obj.couleur" cols="12" md="6">
+                        <v-col v-if="obj.couleur && obj.categorieObjet !== 'documents'" cols="12" md="6">
                           <dt :id="`lbl-vo-coul-${vIdx}`">
                             <v-label class="ge-field-label">{{ t("incidentTypes.couleur") }}</v-label>
                           </dt>
@@ -712,7 +712,7 @@
                             {{ formatRipol(obj.couleur) }}
                           </dd>
                         </v-col>
-                        <v-col v-if="obj.couleurSecondaire" cols="12" md="6">
+                        <v-col v-if="obj.couleurSecondaire && obj.categorieObjet !== 'documents'" cols="12" md="6">
                           <dt :id="`lbl-vo-coul2-${vIdx}`">
                             <v-label class="ge-field-label">{{ t("incidentTypes.couleurSecondaire") }}</v-label>
                           </dt>
@@ -1091,7 +1091,7 @@
                     <v-label class="ge-field-label">{{ t("incidentTypes.typeObjet") }}</v-label>
                   </dt>
                   <dd class="ge-field-value text-body-1" aria-labelledby="lbl-typeObjet">
-                    {{ data.categorieObjet === 'vehicule' ? publicVehicleTypeLabel(data.typeObjet, t) : formatRipol(data.typeObjet) }}
+                    {{ publicVehicleTypeLabel(data.typeObjet, t) }}
                   </dd>
                 </v-col>
 
@@ -1171,6 +1171,7 @@
                   v-if="
                     (data.typeIncident === 'vol' || data.typeDommage === 'dommage-vehicule') &&
                     data.couleur &&
+                    data.categorieObjet !== 'documents' &&
                     !recapObjetsIncidentMulti(data)
                   "
                   cols="12"
@@ -1188,6 +1189,7 @@
                   v-if="
                     (data.typeIncident === 'vol' || data.typeDommage === 'dommage-vehicule') &&
                     data.couleurSecondaire &&
+                    data.categorieObjet !== 'documents' &&
                     !recapObjetsIncidentMulti(data)
                   "
                   cols="12"

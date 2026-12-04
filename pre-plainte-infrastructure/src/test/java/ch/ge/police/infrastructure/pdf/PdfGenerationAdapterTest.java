@@ -850,6 +850,12 @@ class PdfGenerationAdapterTest {
 
     assertEquals("Vélo électrique sans plaque", PdfGenerationAdapter.formatObjetDescriptifLigne(velo));
     assertEquals("Trottinette", PdfGenerationAdapter.formatObjetDescriptifLigne(trottinette));
+
+    ObjetIncident leger = ObjetIncident.builder()
+        .isVehicle(true)
+        .type(new RipolCode("065", "Cyclomoteur léger"))
+        .build();
+    assertEquals("Vélo électrique léger", PdfGenerationAdapter.formatObjetDescriptifLigne(leger));
   }
 
   @Test

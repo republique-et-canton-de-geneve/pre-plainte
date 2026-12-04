@@ -39,6 +39,11 @@ function estDocumentIdentite(label?: string): boolean {
     || libelle.startsWith("permis de travail");
 }
 
+/** La couleur n'est pas demandée pour un document ou une valeur. */
+export function afficheChampsCouleur(categorieObjet?: string): boolean {
+  return categorieObjet !== CATEGORIE_DOCUMENTS;
+}
+
 /** Le champ numéro de série n'est proposé que pour les objets identifiables. */
 export function afficheChampNumeroSerie(
   categorieObjet?: string,
