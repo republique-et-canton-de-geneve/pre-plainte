@@ -96,6 +96,7 @@
           :key="brouillon.objetTypeKey"
           :label="t('incidentTypes.typeObjet')"
           required
+          :display-label="libelleTypeObjet"
           :fetch-fn="brouillon.fetchFilteredObjectTypes"
           :error-messages="brouillon.typeObjetError"
           :hint="t('incidentTypes.hintTypeObjet')"
@@ -151,27 +152,29 @@
           persistent-hint
           class="my-4"
         />
-        <RipolAutocomplete
-          v-model="brouillon.couleur"
-          :key="brouillon.colourKey"
-          :label="requiredLabel(t('incidentTypes.couleur'))"
-          :fetch-fn="brouillon.fetchColours"
-          :error-messages="brouillon.couleurError"
-          :hint="t('incidentTypes.hintCouleur')"
-          :preload="true"
-          :min-search-length="0"
-          class="my-4"
-        />
-        <RipolAutocomplete
-          v-model="brouillon.couleurSecondaire"
-          :key="`${brouillon.colourKey}-2`"
-          :label="t('incidentTypes.couleurSecondaire')"
-          :fetch-fn="brouillon.fetchColours"
-          :hint="t('incidentTypes.hintCouleurSecondaire')"
-          :preload="true"
-          :min-search-length="0"
-          class="my-4"
-        />
+        <template v-if="afficheChampsCouleur(brouillon.categorieObjet)">
+          <RipolAutocomplete
+            v-model="brouillon.couleur"
+            :key="brouillon.colourKey"
+            :label="requiredLabel(t('incidentTypes.couleur'))"
+            :fetch-fn="brouillon.fetchColours"
+            :error-messages="brouillon.couleurError"
+            :hint="t('incidentTypes.hintCouleur')"
+            :preload="true"
+            :min-search-length="0"
+            class="my-4"
+          />
+          <RipolAutocomplete
+            v-model="brouillon.couleurSecondaire"
+            :key="`${brouillon.colourKey}-2`"
+            :label="t('incidentTypes.couleurSecondaire')"
+            :fetch-fn="brouillon.fetchColours"
+            :hint="t('incidentTypes.hintCouleurSecondaire')"
+            :preload="true"
+            :min-search-length="0"
+            class="my-4"
+          />
+        </template>
       </template>
 
       <v-text-field
@@ -294,7 +297,9 @@ import RipolAutocomplete from "@/components/ripol/RipolAutocomplete.vue";
 import VehiculeDetailsField from "@/components/pre-plainte-component/event-info/VehiculeDetailsField.vue";
 import type { VolObjetVoleDraftBrouillon } from "@/types/volObjetVoleBrouillon.types";
 import { requiredLabel } from "@/utils/helpers/labelHelpers";
-import { afficheChampNumeroSerie } from "@/utils/helpers/volObjetVolHelpers";
+import { afficheChampNumeroSerie, afficheChampsCouleur } from "@/utils/helpers/volObjetVolHelpers";
+import { publicVehicleTypeLabel } from "@/utils/helpers/vehicleTypeDisplay";
+import type { RipolSelection } from "@/types/ripol.interface";
 import { formatLicensePlate } from "@/composables/useLicencePlate.ts";
 
 const props = defineProps<{
@@ -304,6 +309,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const libelleTypeObjet = (item: RipolSelection) => publicVehicleTypeLabel(item, t);
 const { mobile } = useDisplay();
 const numeroObjet = computed(() =>
   props.objetIndex === undefined

@@ -42,5 +42,14 @@ export function withUnplatedVehicleTypes(items: Ripol[]): Ripol[] {
 
 export function publicVehicleTypeLabel(item: RipolSelection, translate: (key: string) => string): string {
   const key = vehicleTypeDisplayKey(item.label, item.code);
-  return key ? translate(key) : item.label;
+  return key ? translate(key) : libelleSansCyclomoteur(item.label);
+}
+
+function libelleSansCyclomoteur(label: string): string {
+  return label.replace(/\bcyclomoteur\b/gi, (match) => {
+    if (match === match.toUpperCase()) {
+      return "VÉLO ÉLECTRIQUE";
+    }
+    return match[0] === match[0].toUpperCase() ? "Vélo électrique" : "vélo électrique";
+  });
 }

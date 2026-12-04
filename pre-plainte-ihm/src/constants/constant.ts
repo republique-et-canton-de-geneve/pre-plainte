@@ -128,6 +128,7 @@ export const VOL_OBJET_CATEGORIE = {
   BIJOUX: "bijoux",
   INFORMATIQUE: "informatique",
   PHOTO_VIDEO: "photo_video",
+  DOCUMENTS: "documents",
 } as const;
 
 /**

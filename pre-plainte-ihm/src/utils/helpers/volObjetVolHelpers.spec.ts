@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   afficheChampNumeroSerie,
+  afficheChampsCouleur,
   hasVehiculeVoleAvecPlaque,
   validerPlaqueVehicule,
 } from "@/utils/helpers/volObjetVolHelpers";
@@ -58,6 +59,13 @@ describe("champ numero de serie", () => {
     expect(afficheChampNumeroSerie("telephone", { code: "713001", label: "Téléphone fixe" })).toBe(true);
     expect(afficheChampNumeroSerie("informatique", { code: "722100", label: "Ordinateur portable" })).toBe(true);
     expect(afficheChampNumeroSerie("informatique", { code: "721100", label: "Ordinateur fixe" })).toBe(true);
+  });
+
+  it("masque la couleur pour un document et la demande pour les autres objets", () => {
+    expect(afficheChampsCouleur("documents")).toBe(false);
+    expect(afficheChampsCouleur("vetements")).toBe(true);
+    expect(afficheChampsCouleur("vehicule")).toBe(true);
+    expect(afficheChampsCouleur("")).toBe(true);
   });
 
   it("reste masque pour un vetement, un permis de conduire ou un accessoire", () => {

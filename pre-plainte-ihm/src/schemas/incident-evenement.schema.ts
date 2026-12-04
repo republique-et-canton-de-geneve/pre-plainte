@@ -240,6 +240,10 @@ const validateIncidentRequirements = (data: Record<string, any>, ctx: z.Refineme
     rules = rules.filter(r => r.field !== "constatPresent");
   }
 
+  if (data.typeIncident === "vol" && data.categorieObjet === "documents") {
+    rules = rules.filter(r => r.field !== "couleur");
+  }
+
   if (
     data.typeIncident === "vol" &&
     (hasObjetsVolesEnregistres(data) || data.categorieObjet === "plaque")

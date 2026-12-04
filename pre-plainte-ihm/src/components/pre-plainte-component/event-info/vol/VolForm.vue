@@ -100,7 +100,7 @@ import type { VolObjetVoleDraftBrouillon } from "@/types/volObjetVoleBrouillon.t
 import { RipolService } from "@/services/ripolService";
 import { filterNationalities, sortRipolByLabelFr } from "@/utils/helpers/ripolHelpers.ts";
 import { isUnplatedElectricVehicleType } from "@/utils/helpers/vehicleTypeDisplay";
-import { afficheChampNumeroSerie, typeObjetAUnImei } from "@/utils/helpers/volObjetVolHelpers";
+import { afficheChampNumeroSerie, afficheChampsCouleur, typeObjetAUnImei } from "@/utils/helpers/volObjetVolHelpers";
 import type { RipolSelection, Ripol } from "@/types/ripol.interface";
 import type { PrePlainteFormFields, VolObjetFormSnapshot } from "@/types/pre-plainte.interface";
 import BaseRadioGroup from "@/components/radio/BaseRadioGroup.vue";
@@ -400,6 +400,7 @@ const reinitialiserDependancesChangementCategorie = (nouvelleCategorie: string) 
   fabricant.value = null;
   modele.value = null;
   couleur.value = null;
+  couleurSecondaire.value = null;
   hasBrands.value = true;
   hasModels.value = false;
   numeroSerie.value = TEXTE_VIDE;
@@ -471,8 +472,8 @@ const buildSnapshotFromDraft = (): VolObjetFormSnapshot => {
     fabricantAutre: chaineFormulaire(fabricantAutre.value),
     modele: cloneRipol(modele.value),
     modeleAutre: chaineFormulaire(modeleAutre.value),
-    couleur: cloneRipol(couleur.value),
-    couleurSecondaire: cloneRipol(couleurSecondaire.value),
+    couleur: afficheChampsCouleur(cat) ? cloneRipol(couleur.value) : null,
+    couleurSecondaire: afficheChampsCouleur(cat) ? cloneRipol(couleurSecondaire.value) : null,
     gravure: chaineFormulaire(gravure.value),
     valeurReelle: chaineFormulaire(valeurReelle.value),
     numeroSerie: chaineFormulaire(numeroSerie.value),
@@ -573,7 +574,7 @@ const validateChampsObligatoires = async (): Promise<boolean> => {
     isValid = false;
   }
 
-  if (!couleur.value?.code) {
+  if (afficheChampsCouleur(categorieObjet.value) && !couleur.value?.code) {
     setFieldError("couleur", t("validation.couleurRequise"));
     isValid = false;
   }

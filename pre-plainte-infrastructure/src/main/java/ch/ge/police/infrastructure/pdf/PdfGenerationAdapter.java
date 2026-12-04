@@ -541,6 +541,9 @@ public class PdfGenerationAdapter implements PdfGenerationUseCase {
     if (objet.isVehicleType() && label.equalsIgnoreCase("cyclomoteur sans place assise")) {
       return "Trottinette";
     }
+    if (objet.isVehicleType()) {
+      return label.replaceAll("(?i)\\bcyclomoteur\\b", "Vélo électrique");
+    }
     return label;
   }
 

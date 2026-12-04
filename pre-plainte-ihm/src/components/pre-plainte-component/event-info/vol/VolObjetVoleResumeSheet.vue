@@ -27,7 +27,7 @@
         </v-col>
         <v-col v-if="obj.typeObjet" cols="6">
           <div class="text-caption text-medium-emphasis">{{ t("incidentTypes.typeObjet") }}</div>
-          <div class="text-body-2">{{ obj.categorieObjet === VOL_OBJET_CATEGORIE.VEHICULE ? publicVehicleTypeLabel(obj.typeObjet, t) : obj.typeObjet.label }}</div>
+          <div class="text-body-2">{{ publicVehicleTypeLabel(obj.typeObjet, t) }}</div>
         </v-col>
         <v-col v-if="obj.fabricant" cols="6">
           <div class="text-caption text-medium-emphasis">{{ t("incidentTypes.fabricant") }}</div>
@@ -37,11 +37,11 @@
           <div class="text-caption text-medium-emphasis">{{ t("incidentTypes.modele") }}</div>
           <div class="text-body-2">{{ libelleModeleResumeVolObjet(obj) }}</div>
         </v-col>
-        <v-col v-if="obj.couleur" cols="6">
+        <v-col v-if="obj.couleur && obj.categorieObjet !== VOL_OBJET_CATEGORIE.DOCUMENTS" cols="6">
           <div class="text-caption text-medium-emphasis">{{ t("incidentTypes.couleur") }}</div>
           <div class="text-body-2">{{ obj.couleur.label }}</div>
         </v-col>
-        <v-col v-if="obj.couleurSecondaire" cols="6">
+        <v-col v-if="obj.couleurSecondaire && obj.categorieObjet !== VOL_OBJET_CATEGORIE.DOCUMENTS" cols="6">
           <div class="text-caption text-medium-emphasis">{{ t("incidentTypes.couleurSecondaire") }}</div>
           <div class="text-body-2">{{ obj.couleurSecondaire.label }}</div>
         </v-col>

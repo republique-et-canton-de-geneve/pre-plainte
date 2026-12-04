@@ -24,6 +24,8 @@ describe("libellés publics des véhicules sans plaque", () => {
     expect(isUnplatedElectricVehicleType({ code: "064", labelFr: "Cyclomoteur sans place assise" })).toBe(true);
     expect(isUnplatedElectricVehicleType({ code: "060", labelFr: "Moto" })).toBe(false);
     expect(publicVehicleTypeLabel({ code: "060", label: "Moto" }, translate)).toBe("Moto");
+    expect(publicVehicleTypeLabel({ code: "065", label: "Cyclomoteur léger" }, translate)).toBe("Vélo électrique léger");
+    expect(publicVehicleTypeLabel({ code: "066", label: "Cyclomoteur sans permis" }, translate)).toBe("Vélo électrique sans permis");
   });
 
   it("propose les deux types en tête de liste même si RIPOL ne les renvoie pas", () => {
